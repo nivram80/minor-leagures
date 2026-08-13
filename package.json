@@ -1,0 +1,12 @@
+{
+  "name": "minor-leaguers",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Track MiLB players and view time-based stat summaries.",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --env-file-if-exists=.env --watch server.js",
+    "test": "node --test"
+  }
+}

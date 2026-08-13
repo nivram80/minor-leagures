@@ -1,0 +1,708 @@
+{
+  "fetchedAt": "2026-08-12T16:24:16.369Z",
+  "sourceUrl": "https://www.mlb.com/milb/prospects/top100/",
+  "season": 2026,
+  "listUpdated": "2026-08-01",
+  "players": [
+    {
+      "rank": 1,
+      "name": "Jesús Made",
+      "position": "SS",
+      "org": "Milwaukee Brewers",
+      "school": ""
+    },
+    {
+      "rank": 2,
+      "name": "Leo De Vries",
+      "position": "SS",
+      "org": "Athletics",
+      "school": ""
+    },
+    {
+      "rank": 3,
+      "name": "Eli Willits",
+      "position": "SS",
+      "org": "Washington Nationals",
+      "school": "Fort Cobb-Broxton, Fort Cobb, OK"
+    },
+    {
+      "rank": 4,
+      "name": "Josue De Paula",
+      "position": "OF",
+      "org": "Los Angeles Dodgers",
+      "school": ""
+    },
+    {
+      "rank": 5,
+      "name": "Kade Anderson",
+      "position": "LHP",
+      "org": "Seattle Mariners",
+      "school": "Louisiana State"
+    },
+    {
+      "rank": 6,
+      "name": "Seth Hernandez",
+      "position": "RHP",
+      "org": "Pittsburgh Pirates",
+      "school": "Corona, CA"
+    },
+    {
+      "rank": 7,
+      "name": "Franklin Arias",
+      "position": "SS",
+      "org": "Boston Red Sox",
+      "school": ""
+    },
+    {
+      "rank": 8,
+      "name": "Ryan Sloan",
+      "position": "RHP",
+      "org": "Seattle Mariners",
+      "school": "York, Elmhurst, IL"
+    },
+    {
+      "rank": 9,
+      "name": "Theo Gillen",
+      "position": "OF",
+      "org": "Tampa Bay Rays",
+      "school": "Westlake, Austin, TX"
+    },
+    {
+      "rank": 10,
+      "name": "Sebastian Walcott",
+      "position": "SS/3B",
+      "org": "Texas Rangers",
+      "school": ""
+    },
+    {
+      "rank": 11,
+      "name": "Mike Sirota",
+      "position": "OF",
+      "org": "Los Angeles Dodgers",
+      "school": "Northeastern"
+    },
+    {
+      "rank": 12,
+      "name": "Rainiel Rodriguez",
+      "position": "C",
+      "org": "St. Louis Cardinals",
+      "school": ""
+    },
+    {
+      "rank": 13,
+      "name": "Max Clark",
+      "position": "OF",
+      "org": "Detroit Tigers",
+      "school": "Franklin, IN"
+    },
+    {
+      "rank": 14,
+      "name": "Walker Jenkins",
+      "position": "OF",
+      "org": "Minnesota Twins",
+      "school": "South Brunswick, Southport, NC"
+    },
+    {
+      "rank": 15,
+      "name": "Josuar Gonzalez",
+      "position": "SS/2B",
+      "org": "San Francisco Giants",
+      "school": ""
+    },
+    {
+      "rank": 16,
+      "name": "Caleb Bonemer",
+      "position": "3B/SS",
+      "org": "Chicago White Sox",
+      "school": "Okemos, MI"
+    },
+    {
+      "rank": 17,
+      "name": "Ethan Holliday",
+      "position": "SS",
+      "org": "Colorado Rockies",
+      "school": "Stillwater, OK"
+    },
+    {
+      "rank": 18,
+      "name": "Luis Peña",
+      "position": "INF",
+      "org": "Milwaukee Brewers",
+      "school": ""
+    },
+    {
+      "rank": 19,
+      "name": "Eduardo Quintero",
+      "position": "OF",
+      "org": "Los Angeles Dodgers",
+      "school": ""
+    },
+    {
+      "rank": 20,
+      "name": "George Lombard",
+      "position": "SS/3B",
+      "org": "New York Yankees",
+      "school": "Gulliver Prep, Miami, FL"
+    },
+    {
+      "rank": 21,
+      "name": "Thomas White",
+      "position": "LHP",
+      "org": "Miami Marlins",
+      "school": "Phillips Academy, Andover, MA"
+    },
+    {
+      "rank": 22,
+      "name": "Liam Doyle",
+      "position": "LHP",
+      "org": "St. Louis Cardinals",
+      "school": "Tennessee"
+    },
+    {
+      "rank": 23,
+      "name": "Alfredo Duno",
+      "position": "C",
+      "org": "Cincinnati Reds",
+      "school": ""
+    },
+    {
+      "rank": 24,
+      "name": "Emil Morales",
+      "position": "SS/3B",
+      "org": "Los Angeles Dodgers",
+      "school": ""
+    },
+    {
+      "rank": 25,
+      "name": "Zyhir Hope",
+      "position": "OF",
+      "org": "Detroit Tigers",
+      "school": "Colonial Forge, Stafford, VA"
+    },
+    {
+      "rank": 26,
+      "name": "Jamie Arnold",
+      "position": "LHP",
+      "org": "Athletics",
+      "school": "Florida State"
+    },
+    {
+      "rank": 27,
+      "name": "JoJo Parker",
+      "position": "SS",
+      "org": "Toronto Blue Jays",
+      "school": "Purvis, MS"
+    },
+    {
+      "rank": 28,
+      "name": "Edward Florentino",
+      "position": "OF/1B",
+      "org": "Pittsburgh Pirates",
+      "school": ""
+    },
+    {
+      "rank": 29,
+      "name": "Kaelen Culpepper",
+      "position": "SS",
+      "org": "Minnesota Twins",
+      "school": "Kansas State"
+    },
+    {
+      "rank": 30,
+      "name": "Ethan Salas",
+      "position": "C",
+      "org": "San Diego Padres",
+      "school": ""
+    },
+    {
+      "rank": 31,
+      "name": "Luis Hernández",
+      "position": "SS/3B",
+      "org": "San Francisco Giants",
+      "school": ""
+    },
+    {
+      "rank": 32,
+      "name": "Travis Sykora",
+      "position": "RHP",
+      "org": "Washington Nationals",
+      "school": "Round Rock, TX"
+    },
+    {
+      "rank": 33,
+      "name": "Ralphy Velazquez",
+      "position": "1B/OF",
+      "org": "Cleveland Guardians",
+      "school": "Huntington Beach, CA"
+    },
+    {
+      "rank": 34,
+      "name": "Robby Snelling",
+      "position": "LHP",
+      "org": "Miami Marlins",
+      "school": "McQueen, Reno, NV"
+    },
+    {
+      "rank": 35,
+      "name": "Bryce Rainer",
+      "position": "SS",
+      "org": "Detroit Tigers",
+      "school": "Harvard-Westlake, Los Angeles, CA"
+    },
+    {
+      "rank": 36,
+      "name": "Felnin Celesten",
+      "position": "SS",
+      "org": "Seattle Mariners",
+      "school": ""
+    },
+    {
+      "rank": 37,
+      "name": "Aiva Arquette",
+      "position": "SS",
+      "org": "Miami Marlins",
+      "school": "Oregon State"
+    },
+    {
+      "rank": 38,
+      "name": "Lazaro Montes",
+      "position": "OF",
+      "org": "Seattle Mariners",
+      "school": ""
+    },
+    {
+      "rank": 39,
+      "name": "Angel Genao",
+      "position": "SS",
+      "org": "Cleveland Guardians",
+      "school": ""
+    },
+    {
+      "rank": 40,
+      "name": "Michael Arroyo",
+      "position": "2B/OF",
+      "org": "Seattle Mariners",
+      "school": ""
+    },
+    {
+      "rank": 41,
+      "name": "Cam Caminiti",
+      "position": "LHP",
+      "org": "Atlanta Braves",
+      "school": "Saguaro, Scottsdale, AZ"
+    },
+    {
+      "rank": 42,
+      "name": "Tyler Bremner",
+      "position": "RHP",
+      "org": "Los Angeles Angels",
+      "school": "UC Santa Barbara"
+    },
+    {
+      "rank": 43,
+      "name": "Arjun Nimmala",
+      "position": "SS",
+      "org": "Los Angeles Angels",
+      "school": "Strawberry Crest, Dover, FL"
+    },
+    {
+      "rank": 44,
+      "name": "Joshua Báez",
+      "position": "OF",
+      "org": "St. Louis Cardinals",
+      "school": "Dexter Southfield, Brookline, MA"
+    },
+    {
+      "rank": 45,
+      "name": "Jarlin Susana",
+      "position": "RHP",
+      "org": "Washington Nationals",
+      "school": ""
+    },
+    {
+      "rank": 46,
+      "name": "Jhonny Level",
+      "position": "SS/2B",
+      "org": "San Francisco Giants",
+      "school": ""
+    },
+    {
+      "rank": 47,
+      "name": "Steele Hall",
+      "position": "SS",
+      "org": "Cincinnati Reds",
+      "school": "Hewitt-Trussville, Trussville, AL"
+    },
+    {
+      "rank": 48,
+      "name": "Gage Wood",
+      "position": "RHP",
+      "org": "Philadelphia Phillies",
+      "school": "Arkansas"
+    },
+    {
+      "rank": 49,
+      "name": "Anthony Eyanson",
+      "position": "RHP",
+      "org": "Baltimore Orioles",
+      "school": "Louisiana State"
+    },
+    {
+      "rank": 50,
+      "name": "Aidan Miller",
+      "position": "SS",
+      "org": "Philadelphia Phillies",
+      "school": "Mitchell, New Port Richey, FL"
+    },
+    {
+      "rank": 51,
+      "name": "Hagen Smith",
+      "position": "LHP",
+      "org": "Chicago White Sox",
+      "school": "Arkansas"
+    },
+    {
+      "rank": 52,
+      "name": "Emmanuel Rodriguez",
+      "position": "OF",
+      "org": "Minnesota Twins",
+      "school": ""
+    },
+    {
+      "rank": 53,
+      "name": "Eduardo Tait",
+      "position": "C",
+      "org": "Minnesota Twins",
+      "school": ""
+    },
+    {
+      "rank": 54,
+      "name": "Josue Briceño",
+      "position": "C/1B",
+      "org": "Detroit Tigers",
+      "school": ""
+    },
+    {
+      "rank": 55,
+      "name": "Nate George",
+      "position": "OF",
+      "org": "Baltimore Orioles",
+      "school": "Minooka, IL"
+    },
+    {
+      "rank": 56,
+      "name": "Billy Carlson",
+      "position": "SS",
+      "org": "Chicago White Sox",
+      "school": "Corona, CA"
+    },
+    {
+      "rank": 57,
+      "name": "Dax Kilby",
+      "position": "SS",
+      "org": "New York Yankees",
+      "school": "Newnan, GA"
+    },
+    {
+      "rank": 58,
+      "name": "Cooper Ingle",
+      "position": "C/OF",
+      "org": "Cleveland Guardians",
+      "school": "Clemson"
+    },
+    {
+      "rank": 59,
+      "name": "Jonny Farmelo",
+      "position": "OF",
+      "org": "Seattle Mariners",
+      "school": "Westfield, Chantilly, VA"
+    },
+    {
+      "rank": 60,
+      "name": "Josiah Hartshorn",
+      "position": "OF/1B",
+      "org": "Chicago Cubs",
+      "school": "Orange Lutheran, Orange, CA"
+    },
+    {
+      "rank": 61,
+      "name": "Roldy Brito",
+      "position": "OF/2B",
+      "org": "Colorado Rockies",
+      "school": ""
+    },
+    {
+      "rank": 62,
+      "name": "Caden Scarborough",
+      "position": "RHP",
+      "org": "Texas Rangers",
+      "school": "Harmony, FL"
+    },
+    {
+      "rank": 63,
+      "name": "Jefferson Rojas",
+      "position": "3B/SS",
+      "org": "New York Mets",
+      "school": ""
+    },
+    {
+      "rank": 64,
+      "name": "Luis Lara",
+      "position": "OF",
+      "org": "Milwaukee Brewers",
+      "school": ""
+    },
+    {
+      "rank": 65,
+      "name": "Kendry Chourio",
+      "position": "RHP",
+      "org": "Kansas City Royals",
+      "school": ""
+    },
+    {
+      "rank": 66,
+      "name": "Christian Zazueta",
+      "position": "RHP",
+      "org": "Los Angeles Dodgers",
+      "school": ""
+    },
+    {
+      "rank": 67,
+      "name": "Kevin Alvarez",
+      "position": "OF",
+      "org": "Houston Astros",
+      "school": ""
+    },
+    {
+      "rank": 68,
+      "name": "River Ryan",
+      "position": "RHP",
+      "org": "Detroit Tigers",
+      "school": "UNC Pembroke"
+    },
+    {
+      "rank": 69,
+      "name": "Charlie Condon",
+      "position": "1B/OF",
+      "org": "Colorado Rockies",
+      "school": "Georgia"
+    },
+    {
+      "rank": 70,
+      "name": "Nathan Flewelling",
+      "position": "C",
+      "org": "Tampa Bay Rays",
+      "school": "St. Joseph, Red Deer, AB"
+    },
+    {
+      "rank": 71,
+      "name": "Karson Milbrandt",
+      "position": "RHP",
+      "org": "Miami Marlins",
+      "school": "Liberty, MO"
+    },
+    {
+      "rank": 72,
+      "name": "Elmer Rodríguez",
+      "position": "RHP",
+      "org": "New York Yankees",
+      "school": "Leadership Christian, Guaynabo, PR"
+    },
+    {
+      "rank": 73,
+      "name": "Eric Hartman",
+      "position": "OF",
+      "org": "Atlanta Braves",
+      "school": "Holy Trinity, Okotoks, AB"
+    },
+    {
+      "rank": 74,
+      "name": "Seaver King",
+      "position": "SS",
+      "org": "Washington Nationals",
+      "school": "Wake Forest"
+    },
+    {
+      "rank": 75,
+      "name": "Jonah Tong",
+      "position": "RHP",
+      "org": "New York Mets",
+      "school": "Georgia Premier, Statesboro, GA"
+    },
+    {
+      "rank": 76,
+      "name": "Jett Williams",
+      "position": "3B/SS/OF",
+      "org": "Milwaukee Brewers",
+      "school": "Rockwall-Heath, Heath, TX"
+    },
+    {
+      "rank": 77,
+      "name": "Ike Irish",
+      "position": "OF/1B",
+      "org": "Baltimore Orioles",
+      "school": "Auburn"
+    },
+    {
+      "rank": 78,
+      "name": "Carlos Lagrange",
+      "position": "RHP",
+      "org": "New York Yankees",
+      "school": ""
+    },
+    {
+      "rank": 79,
+      "name": "Josh Hammond",
+      "position": "SS/3B",
+      "org": "Kansas City Royals",
+      "school": "Wesleyan Christian, High Point, NC"
+    },
+    {
+      "rank": 80,
+      "name": "Justin Gonzales",
+      "position": "OF",
+      "org": "Boston Red Sox",
+      "school": ""
+    },
+    {
+      "rank": 81,
+      "name": "Charles Davalan",
+      "position": "OF",
+      "org": "Los Angeles Dodgers",
+      "school": "Arkansas"
+    },
+    {
+      "rank": 82,
+      "name": "Xavier Neyens",
+      "position": "3B/SS",
+      "org": "Houston Astros",
+      "school": "Mount Vernon, WA"
+    },
+    {
+      "rank": 83,
+      "name": "Ronny Cruz",
+      "position": "INF",
+      "org": "Washington Nationals",
+      "school": "Miami Christian, Miami, FL"
+    },
+    {
+      "rank": 84,
+      "name": "Devin Fitz-Gerald",
+      "position": "INF",
+      "org": "Washington Nationals",
+      "school": "Stoneman Douglas, Parkland, FL"
+    },
+    {
+      "rank": 85,
+      "name": "Demetrio Crisantes",
+      "position": "2B/3B",
+      "org": "Arizona Diamondbacks",
+      "school": "Nogales, AZ"
+    },
+    {
+      "rank": 86,
+      "name": "Francisco Renteria",
+      "position": "OF",
+      "org": "Philadelphia Phillies",
+      "school": ""
+    },
+    {
+      "rank": 87,
+      "name": "Josh Adamczewski",
+      "position": "OF",
+      "org": "Milwaukee Brewers",
+      "school": "Lake Central, Saint John, IN"
+    },
+    {
+      "rank": 88,
+      "name": "Kayson Cunningham",
+      "position": "SS",
+      "org": "Arizona Diamondbacks",
+      "school": "Johnson, San Antonio, TX"
+    },
+    {
+      "rank": 89,
+      "name": "James Tibbs",
+      "position": "1B/OF",
+      "org": "Los Angeles Dodgers",
+      "school": "Florida State"
+    },
+    {
+      "rank": 90,
+      "name": "Caden Bodine",
+      "position": "C",
+      "org": "Tampa Bay Rays",
+      "school": "Coastal Carolina"
+    },
+    {
+      "rank": 91,
+      "name": "Braylon Doughty",
+      "position": "RHP",
+      "org": "Cleveland Guardians",
+      "school": "Chaparral, Temecula, CA"
+    },
+    {
+      "rank": 92,
+      "name": "Nolan Perry",
+      "position": "RHP",
+      "org": "Toronto Blue Jays",
+      "school": "Carlsbad, NM"
+    },
+    {
+      "rank": 93,
+      "name": "Tate Southisene",
+      "position": "2B/SS",
+      "org": "Atlanta Braves",
+      "school": "Basic, Henderson, NV"
+    },
+    {
+      "rank": 94,
+      "name": "Jaison Chourio",
+      "position": "OF",
+      "org": "Cleveland Guardians",
+      "school": "FVM, Maracaibo, ZU"
+    },
+    {
+      "rank": 95,
+      "name": "Juneiker Caceres",
+      "position": "OF",
+      "org": "Cleveland Guardians",
+      "school": ""
+    },
+    {
+      "rank": 96,
+      "name": "Joseph Dzierwa",
+      "position": "LHP",
+      "org": "Baltimore Orioles",
+      "school": "Michigan State"
+    },
+    {
+      "rank": 97,
+      "name": "David Shields",
+      "position": "LHP",
+      "org": "Kansas City Royals",
+      "school": "Mt. Lebanon, Pittsburgh, PA"
+    },
+    {
+      "rank": 98,
+      "name": "Murf Gray",
+      "position": "3B",
+      "org": "Pittsburgh Pirates",
+      "school": "Fresno State"
+    },
+    {
+      "rank": 99,
+      "name": "Angeibel Gomez",
+      "position": "OF",
+      "org": "Kansas City Royals",
+      "school": ""
+    },
+    {
+      "rank": 100,
+      "name": "Cooper Flemming",
+      "position": "INF",
+      "org": "Tampa Bay Rays",
+      "school": "Aliso Niguel, Aliso Viejo, CA"
+    }
+  ]
+}

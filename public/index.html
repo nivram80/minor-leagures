@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MiLB Tracker</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <header class="content-chrome">
+        <div class="chrome-left">
+          <a class="brand" href="#home">
+            <span class="brand-mark">MiLB</span>
+            <span class="brand-text">Tracker</span>
+          </a>
+          <nav class="header-nav" aria-label="Primary">
+            <a class="nav-link" data-page-link="home" href="#home">Home</a>
+            <a class="nav-link" data-page-link="watchlist" href="#watchlist">Watchlist</a>
+            <a class="nav-link" data-page-link="my-team" href="#my-team">My Team</a>
+          </nav>
+        </div>
+        <div class="chrome-actions">
+          <button id="theme-toggle" class="theme-toggle" type="button" title="Toggle Theme">
+            <span class="theme-icon"></span>
+            <span class="theme-label" id="theme-label">System</span>
+          </button>
+          <span class="chrome-pill">Server Saved</span>
+        </div>
+      </header>
+
+      <main class="page-stack">
+        <section class="page-view" data-page-view="home">
+          <section class="card prospects-card">
+            <div class="section-heading prospects-heading">
+              <h2>Team Prospect Lists</h2>
+              <p>
+                Each club's Top Prospects page, from <strong>BA</strong> (Baseball America,
+                subscription) and <strong>MLB</strong> (MLB.com, free). Links open in a new tab.
+              </p>
+            </div>
+            <div id="prospects-grid" class="prospects-grid"></div>
+          </section>
+
+          <section class="card top100-card">
+            <div class="section-heading">
+              <h2>Available Top 100 Prospects</h2>
+              <p>
+                Top 100 players who are free agents in at least one of your Fantrax leagues,
+                from both lists. Updates in the background when this page loads.
+              </p>
+            </div>
+            <div id="top100-availability" class="top100-availability">
+              <div class="top100-loading"><span class="spinner"></span><span>Checking the Top 100&hellip;</span></div>
+            </div>
+          </section>
+
+          <section class="card top100-card">
+            <div class="section-heading">
+              <h2>Available Top 50 Draft Prospects</h2>
+              <p>
+                Top 50 2026 MLB Draft prospects who are free agents in at least one of your
+                Fantrax leagues, from both lists. Updates in the background when this page loads.
+              </p>
+            </div>
+            <div id="draft-availability" class="top100-availability">
+              <div class="top100-loading"><span class="spinner"></span><span>Checking the draft lists&hellip;</span></div>
+            </div>
+          </section>
+        </section>
+
+        <section class="page-view" data-page-view="watchlist" hidden>
+          <div class="layout">
+            <section class="controls card">
+              <button class="table-toggle" type="button" data-toggle="watchlist">
+                <h2>Watchlist</h2>
+                <svg class="chevron" viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="toggle-content">
+                <div class="search-row">
+                  <label class="search-field field" for="player-search">
+                    <span>Add Player</span>
+                    <input
+                      id="player-search"
+                      name="player-search"
+                      type="text"
+                      autocomplete="off"
+                      placeholder="Angeibel Gomez, https://www.milb.com/player/..., or 694351"
+                    />
+                    <div id="search-results" class="search-results" hidden></div>
+                  </label>
+                  <button id="import-fantrax" class="secondary-button" type="button">
+                    Import Fantrax Roster
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section class="filters card">
+              <button class="table-toggle" type="button" data-toggle="filters">
+                <h2>Filters</h2>
+                <svg class="chevron" viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="toggle-content">
+              <div class="filter-grid">
+                <label class="field">
+                  <span>Time Period</span>
+                  <select id="period-select">
+                    <option value="yesterday">Yesterday</option>
+                    <option value="last3">Last 3 days</option>
+                    <option value="last7" selected>Last 7 days</option>
+                    <option value="last14">Last 14 days</option>
+                    <option value="last30">Last 30 days</option>
+                    <option value="season">Season to date</option>
+                    <option value="custom">Custom range</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>Season</span>
+                  <select id="season-select"></select>
+                </label>
+
+                <label class="field custom-date" id="custom-start-field" hidden>
+                  <span>Start</span>
+                  <input id="custom-start" type="date" />
+                </label>
+
+                <label class="field custom-date" id="custom-end-field" hidden>
+                  <span>End</span>
+                  <input id="custom-end" type="date" />
+                </label>
+
+                <label class="field">
+                  <span>Ownership</span>
+                  <select id="ownership-select">
+                    <option value="all">All</option>
+                    <option value="owned">Owned</option>
+                    <option value="unowned">Not Owned</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>Level</span>
+                  <select id="level-select">
+                    <option value="all">All</option>
+                    <option value="mlb">MLB</option>
+                    <option value="minors">Minors</option>
+                  </select>
+                </label>
+
+                <button id="refresh-button" class="primary-button" type="button">Refresh Stats</button>
+              </div>
+
+              <div class="summary-bar">
+                <div class="summary-pill">
+                  <span class="pill-label">Updated</span>
+                  <strong id="updated-at">Waiting for data</strong>
+                </div>
+              </div>
+              </div>
+            </section>
+
+            <section class="tables">
+              <div id="status-banner" class="status-banner" hidden></div>
+
+              <article class="card table-card">
+                <button class="table-toggle" type="button" data-toggle="hitters">
+                  <h2>Hitters</h2>
+                  <svg class="chevron" viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="table-wrap" id="hitters-wrap">
+                  <table id="hitters-table">
+                    <thead>
+                      <tr>
+                        <th data-sort="fullName">Player</th>
+                        <th data-sort="latestTeam">Team</th>
+                        <th data-sort="latestLevel">Lvl</th>
+                        <th data-sort="age">Age</th>
+                        <th data-sort="baGrade">BA</th>
+                        <th data-sort="mlbGrade">MLB</th>
+                        <th data-sort="games">G</th>
+                        <th data-sort="plateAppearances">PA</th>
+                        <th data-sort="atBats">AB</th>
+                        <th data-sort="hits">H</th>
+                        <th data-sort="doubles">2B</th>
+                        <th data-sort="triples">3B</th>
+                        <th data-sort="homeRuns">HR</th>
+                        <th data-sort="rbi">RBI</th>
+                        <th data-sort="runs">R</th>
+                        <th data-sort="walks">BB</th>
+                        <th data-sort="strikeOuts">SO</th>
+                        <th data-sort="stolenBases">SB</th>
+                        <th data-sort="avg">AVG</th>
+                        <th data-sort="obp">OBP</th>
+                        <th data-sort="slg">SLG</th>
+                        <th data-sort="ops">OPS</th>
+                      </tr>
+                    </thead>
+                    <tbody id="hitters-body"></tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article class="card table-card">
+                <button class="table-toggle" type="button" data-toggle="pitchers">
+                  <h2>Pitchers</h2>
+                  <svg class="chevron" viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="table-wrap" id="pitchers-wrap">
+                  <table id="pitchers-table">
+                    <thead>
+                      <tr>
+                        <th data-sort="fullName">Player</th>
+                        <th data-sort="latestTeam">Team</th>
+                        <th data-sort="latestLevel">Lvl</th>
+                        <th data-sort="age">Age</th>
+                        <th data-sort="baGrade">BA</th>
+                        <th data-sort="mlbGrade">MLB</th>
+                        <th data-sort="games">G</th>
+                        <th data-sort="gamesStarted">GS</th>
+                        <th data-sort="inningsPitched">IP</th>
+                        <th data-sort="hits">H</th>
+                        <th data-sort="runs">R</th>
+                        <th data-sort="earnedRuns">ER</th>
+                        <th data-sort="walks">BB</th>
+                        <th data-sort="strikeOuts">SO</th>
+                        <th data-sort="homeRuns">HR</th>
+                        <th data-sort="wins">W</th>
+                        <th data-sort="losses">L</th>
+                        <th data-sort="saves">SV</th>
+                        <th data-sort="era">ERA</th>
+                        <th data-sort="whip">WHIP</th>
+                      </tr>
+                    </thead>
+                    <tbody id="pitchers-body"></tbody>
+                  </table>
+                </div>
+              </article>
+            </section>
+          </div>
+        </section>
+
+        <section class="page-view" data-page-view="my-team" hidden>
+          <div class="layout">
+            <div id="my-team-content" class="my-team-content">
+              <div class="my-team-loading"><span class="spinner spinner-lg"></span><span>Loading your Fantrax team&hellip;</span></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="confirm-modal" class="confirm-overlay" hidden>
+      <div class="confirm-dialog">
+        <p class="confirm-message" id="confirm-message"></p>
+        <div class="confirm-actions">
+          <button id="confirm-cancel" class="secondary-button" type="button">Cancel</button>
+          <button id="confirm-ok" class="danger-button" type="button">Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ba-access-modal" class="confirm-overlay" hidden>
+      <form class="ba-access-dialog" id="ba-access-form">
+        <div class="ba-access-heading">
+          <h2>Baseball America Access</h2>
+          <p>Paste the Cookie request header from a logged-in Baseball America rankings page. The User-Agent should match the same browser session.</p>
+        </div>
+        <label class="field ba-access-field" for="ba-cookie">
+          <span>Cookie header</span>
+          <textarea id="ba-cookie" rows="5" autocomplete="off" spellcheck="false" required></textarea>
+        </label>
+        <label class="field ba-access-field" for="ba-user-agent">
+          <span>User-Agent</span>
+          <input id="ba-user-agent" type="text" autocomplete="off" spellcheck="false" />
+        </label>
+        <p class="ba-access-error" id="ba-access-error" hidden></p>
+        <div class="confirm-actions">
+          <button id="ba-access-cancel" class="secondary-button" type="button">Cancel</button>
+          <button id="ba-access-save" class="primary-button" type="submit">Save & Refresh</button>
+        </div>
+      </form>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

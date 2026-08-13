@@ -1,0 +1,13 @@
+# Local configuration may contain credentials. Keep only sanitized examples.
+.env
+.env.*
+!.env.example
+*.ini
+!*.example.ini
+
+node_modules/
+.DS_Store
+.claude/settings.local.json
+
+# Per-user watchlist and filters.
+data/app-state.json
