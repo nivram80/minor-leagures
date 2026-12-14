@@ -1,8 +1,8 @@
 {
-  "fetchedAt": "2026-08-12T16:24:16.648Z",
+  "fetchedAt": "2026-12-14T15:24:46.794Z",
   "sourceUrl": "https://www.mlb.com/milb/prospects/draft/",
   "season": 2026,
-  "listUpdated": "2026-07-18",
+  "listUpdated": "2026-12-14",
   "players": [
     {
       "rank": 1,
@@ -112,7 +112,7 @@
     {
       "rank": 16,
       "name": "Jared Grindlinger",
-      "position": "LHP/OF",
+      "position": "OF",
       "org": "Los Angeles Angels",
       "school": "Huntington Beach, CA"
     },
@@ -266,7 +266,7 @@
     {
       "rank": 38,
       "name": "Gavin Grahovac",
-      "position": "1B",
+      "position": "3B",
       "org": "Los Angeles Angels",
       "school": "Texas A&M"
     },
@@ -275,7 +275,7 @@
       "name": "James Clark",
       "position": "SS",
       "org": "",
-      "school": "St. John Bosco, Bellflower, CA"
+      "school": "Duke"
     },
     {
       "rank": 40,
@@ -294,7 +294,7 @@
     {
       "rank": 42,
       "name": "Logan Hughes",
-      "position": "",
+      "position": "OF",
       "org": "Houston Astros",
       "school": "Texas Tech"
     },
@@ -317,7 +317,7 @@
       "name": "Logan Schmidt",
       "position": "LHP",
       "org": "",
-      "school": "Ganesha, Pomona, CA"
+      "school": "Louisiana State"
     },
     {
       "rank": 46,
@@ -492,14 +492,14 @@
       "name": "Carson Bailey",
       "position": "LHP",
       "org": "",
-      "school": "McLennan CC"
+      "school": "Texas Tech"
     },
     {
       "rank": 71,
       "name": "Ethan Bass",
       "position": "SS",
       "org": "",
-      "school": "Glenbrook North, Northbrook, IL"
+      "school": "South Carolina"
     },
     {
       "rank": 72,
@@ -518,7 +518,7 @@
     {
       "rank": 74,
       "name": "Jack Natili",
-      "position": "",
+      "position": "C",
       "org": "Colorado Rockies",
       "school": "Cincinnati"
     },
@@ -637,7 +637,7 @@
     {
       "rank": 91,
       "name": "Tre Broussard",
-      "position": "",
+      "position": "OF",
       "org": "Cleveland Guardians",
       "school": "Houston"
     },
@@ -687,7 +687,7 @@
       "rank": 98,
       "name": "Ryan Lynch",
       "position": "RHP",
-      "org": "San Diego Padres",
+      "org": "Boston Red Sox",
       "school": "North Carolina"
     },
     {
@@ -702,19 +702,19 @@
       "name": "Cooper Sides",
       "position": "RHP",
       "org": "",
-      "school": "Orange Lutheran, Orange, CA"
+      "school": "Louisiana State"
     },
     {
       "rank": 101,
       "name": "Evan Dempsey",
-      "position": "RHP/OF",
+      "position": "RHP",
       "org": "Detroit Tigers",
       "school": "Florida Gulf Coast"
     },
     {
       "rank": 102,
       "name": "Will Adams",
-      "position": "OF/1B",
+      "position": "1B/OF",
       "org": "Detroit Tigers",
       "school": "Hoover, AL"
     },
@@ -728,7 +728,7 @@
     {
       "rank": 104,
       "name": "Kade Lewis",
-      "position": "1B",
+      "position": "3B/1B",
       "org": "Cleveland Guardians",
       "school": "Wake Forest"
     },
@@ -749,7 +749,7 @@
     {
       "rank": 107,
       "name": "Trey Ebel",
-      "position": "",
+      "position": "SS",
       "org": "Milwaukee Brewers",
       "school": "Corona, CA"
     },
@@ -772,7 +772,7 @@
       "name": "Kolby Stringer",
       "position": "RHP",
       "org": "",
-      "school": "West Marion, Foxworth, MS"
+      "school": "Louisiana State"
     },
     {
       "rank": 111,
@@ -812,7 +812,7 @@
     {
       "rank": 116,
       "name": "Camden Johnson",
-      "position": "3B",
+      "position": "SS",
       "org": "Kansas City Royals",
       "school": "Oklahoma"
     },
@@ -828,7 +828,7 @@
       "name": "Malachi Washington",
       "position": "OF",
       "org": "",
-      "school": "Parkview, Lilburn, GA"
+      "school": "Louisiana State"
     },
     {
       "rank": 119,
@@ -896,7 +896,7 @@
     {
       "rank": 128,
       "name": "Roman Martin",
-      "position": "3B",
+      "position": "SS",
       "org": "Athletics",
       "school": "UCLA"
     },
@@ -905,7 +905,7 @@
       "name": "Dominic Santarelli",
       "position": "1B",
       "org": "",
-      "school": "St. Joseph, Kenosha, WI"
+      "school": "Louisiana State"
     },
     {
       "rank": 130,
@@ -959,7 +959,7 @@
     {
       "rank": 137,
       "name": "Ryan Cooney",
-      "position": "2B",
+      "position": "SS/2B",
       "org": "Toronto Blue Jays",
       "school": "Oregon"
     },
@@ -1029,7 +1029,7 @@
     {
       "rank": 147,
       "name": "Joe Tiroly",
-      "position": "2B/3B",
+      "position": "3B/2B",
       "org": "San Diego Padres",
       "school": "Virginia"
     },
@@ -1066,14 +1066,14 @@
       "name": "Jake McCoy",
       "position": "LHP",
       "org": "",
-      "school": "South Carolina"
+      "school": "Tennessee"
     },
     {
       "rank": 153,
       "name": "Lucas Nawrocki",
       "position": "LHP",
       "org": "",
-      "school": "Aledo, TX"
+      "school": "Louisiana State"
     },
     {
       "rank": 154,
@@ -1113,7 +1113,7 @@
     {
       "rank": 159,
       "name": "Alex Weingartner",
-      "position": "SS",
+      "position": "OF",
       "org": "Chicago White Sox",
       "school": "St. Augustine, Richland, NJ"
     },
@@ -1143,7 +1143,7 @@
       "name": "Brady Harris",
       "position": "OF",
       "org": "",
-      "school": "Trinity Christian, Jacksonville, FL"
+      "school": "Florida"
     },
     {
       "rank": 164,
@@ -1185,7 +1185,7 @@
       "name": "Brady Snow",
       "position": "RHP",
       "org": "",
-      "school": "American Heritage, Delray Beach, FL"
+      "school": "Florida"
     },
     {
       "rank": 170,
@@ -1220,7 +1220,7 @@
       "name": "Genson Veras",
       "position": "OF",
       "org": "",
-      "school": "TNXL Academy, Longwood, FL"
+      "school": "Florida State"
     },
     {
       "rank": 175,
@@ -1379,7 +1379,7 @@
     {
       "rank": 197,
       "name": "Ryne Barker",
-      "position": "SS/3B",
+      "position": "3B",
       "org": "Atlanta Braves",
       "school": "Casteel, Queen Creek, AZ"
     },
@@ -1429,7 +1429,7 @@
       "rank": 204,
       "name": "Alex Conover",
       "position": "OF",
-      "org": "San Diego Padres",
+      "org": "Boston Red Sox",
       "school": "Oklahoma State"
     },
     {
@@ -1444,7 +1444,7 @@
       "name": "Alain Gomez-Gudino",
       "position": "C",
       "org": "",
-      "school": "Saguaro, Scottsdale, AZ"
+      "school": "South Carolina"
     },
     {
       "rank": 207,
@@ -1506,7 +1506,7 @@
       "rank": 215,
       "name": "Nathan Taylor",
       "position": "RHP",
-      "org": "Seattle Mariners",
+      "org": "New York Yankees",
       "school": "Cincinnati"
     },
     {
@@ -1575,7 +1575,7 @@
     {
       "rank": 225,
       "name": "Nu'u Contrades",
-      "position": "2B",
+      "position": "2B/3B",
       "org": "San Diego Padres",
       "school": "Arizona State"
     },
@@ -1637,7 +1637,7 @@
     },
     {
       "rank": 234,
-      "name": "Tyner Horn",
+      "name": "Ty Horn",
       "position": "RHP",
       "org": "Cincinnati Reds",
       "school": "Nebraska"
