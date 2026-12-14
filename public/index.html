@@ -12,17 +12,37 @@
     <div class="app-shell" id="app-shell">
       <header class="content-chrome">
         <div class="chrome-left">
+          <button
+            id="nav-menu-button"
+            class="chrome-menu-button"
+            type="button"
+            aria-label="Open page navigation"
+            aria-controls="primary-nav"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          </button>
           <a class="brand" href="#home">
             <span class="brand-mark">MiLB</span>
             <span class="brand-text">Tracker</span>
           </a>
-          <nav class="header-nav" aria-label="Primary">
+          <nav id="primary-nav" class="header-nav" aria-label="Primary">
             <a class="nav-link" data-page-link="home" href="#home">Home</a>
             <a class="nav-link" data-page-link="watchlist" href="#watchlist">Watchlist</a>
             <a class="nav-link" data-page-link="my-team" href="#my-team">My Team</a>
           </nav>
         </div>
-        <div class="chrome-actions">
+        <button
+          id="settings-menu-button"
+          class="chrome-menu-button"
+          type="button"
+          aria-label="Open settings"
+          aria-controls="chrome-actions"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>
+        </button>
+        <div class="chrome-actions" id="chrome-actions">
           <button id="theme-toggle" class="theme-toggle" type="button" title="Toggle Theme">
             <span class="theme-icon"></span>
             <span class="theme-label" id="theme-label">System</span>
@@ -93,6 +113,9 @@
                   </label>
                   <button id="import-fantrax" class="secondary-button" type="button">
                     Import Fantrax Roster
+                  </button>
+                  <button id="open-finder" class="secondary-button" type="button">
+                    Find Players
                   </button>
                 </div>
               </div>
@@ -237,6 +260,65 @@
                     </thead>
                     <tbody id="pitchers-body"></tbody>
                   </table>
+                </div>
+              </article>
+
+              <article class="card finder-card" id="finder-card">
+                <button class="table-toggle" type="button" data-toggle="finder">
+                  <h2>Find Players</h2>
+                  <svg class="chevron" viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="toggle-content">
+                  <form id="finder-form" class="filter-grid finder-form">
+                    <label class="field">
+                      <span>Position</span>
+                      <select id="finder-position">
+                        <option value="HIT">Any hitter</option>
+                        <option value="C">C</option>
+                        <option value="1B">1B</option>
+                        <option value="2B">2B</option>
+                        <option value="3B">3B</option>
+                        <option value="SS">SS</option>
+                        <option value="OF">OF</option>
+                        <option value="PIT">Any pitcher</option>
+                        <option value="RHP">RHP</option>
+                        <option value="LHP">LHP</option>
+                      </select>
+                    </label>
+
+                    <label class="field">
+                      <span>Prospect Service</span>
+                      <select id="finder-source">
+                        <option value="mlb">MLB Pipeline</option>
+                        <option value="ba">Baseball America</option>
+                      </select>
+                    </label>
+
+                    <label class="field">
+                      <span>Minimum Overall Grade</span>
+                      <select id="finder-min-grade">
+                        <option value="40">40+</option>
+                        <option value="45">45+</option>
+                        <option value="50">50+</option>
+                        <option value="55">55+</option>
+                        <option value="60">60+</option>
+                        <option value="65">65+</option>
+                        <option value="70">70+</option>
+                      </select>
+                    </label>
+
+                    <label class="finder-checkbox">
+                      <input id="finder-include-owned" type="checkbox" />
+                      <span>Include players owned by other teams</span>
+                    </label>
+
+                    <div class="finder-actions">
+                      <button id="finder-run" class="primary-button" type="submit">Run Report</button>
+                      <button id="finder-clear" class="secondary-button" type="button" hidden>Clear</button>
+                    </div>
+                  </form>
+
+                  <div id="finder-results" class="finder-results" aria-live="polite"></div>
                 </div>
               </article>
             </section>

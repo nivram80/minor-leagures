@@ -5,5 +5,11 @@
   "customStart": "",
   "customEnd": "",
   "ownershipFilter": "all",
-  "levelFilter": "all"
+  "levelFilter": "all",
+  "finderCriteria": {
+    "source": "mlb",
+    "position": "HIT",
+    "minGrade": 50,
+    "includeOwned": false
+  }
 }

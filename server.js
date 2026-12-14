@@ -144,6 +144,7 @@ function getDefaultAppState() {
     customEnd: "",
     ownershipFilter: "all",
     levelFilter: "all",
+    finderCriteria: getDefaultFinderCriteria(),
   };
 }
 
@@ -204,6 +205,7 @@ function sanitizeAppState(rawState) {
     levelFilter: VALID_LEVEL_FILTERS.has(rawState?.levelFilter)
       ? rawState.levelFilter
       : "all",
+    finderCriteria: sanitizeFinderCriteria(rawState?.finderCriteria),
   };
 }
 
@@ -1986,6 +1988,9 @@ function mapBaProspectTeamEntries(entries, sourceUrl) {
         rank,
         playerId: Number(person.mlbId || person.mlbamId || entry?.player?.mlbId) || null,
         name: String(name).trim(),
+        position: String(
+          entry?.player?.primaryPosition?.code || entry?.player?.primaryPositionCode || ""
+        ).trim(),
         grade: extractProspectGradeFromEntry(entry),
         sourceUrl,
       };
@@ -2056,6 +2061,7 @@ function mapMlbProspectTeamEntries(entries, sourceUrl) {
         rank: Number(entry?.rank) || null,
         playerId: Number(player.id) || null,
         name: name.trim(),
+        position: String(entry?.playerEntity?.position || "").trim(),
         grade,
         sourceUrl,
       };
@@ -2144,6 +2150,289 @@ async function attachProspectGrades(items) {
       mlbGrade: serializeProspectGrade(findGradeForSummary(grades.mlb, item), "MLB"),
     };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Player finder: search every org's Top 30 list from one service (BA or MLB) for
+// prospects at a position with at least a minimum overall grade, joined with the
+// other service's grade, MLB profile context, and Fantrax ownership.
+// ---------------------------------------------------------------------------
+
+const FINDER_SOURCES = new Set(["ba", "mlb"]);
+const FINDER_POSITIONS = new Set(["C", "1B", "2B", "3B", "SS", "OF", "HIT", "RHP", "LHP", "PIT"]);
+const FINDER_MIN_GRADE_RANGE = { min: 20, max: 80 };
+const FINDER_TEAM_CONCURRENCY = 5;
+const PITCHER_POSITION_TOKENS = new Set(["P", "RHP", "LHP", "SP", "RP", "RHSP", "LHSP", "RHRP", "LHRP", "TWP"]);
+const OUTFIELD_POSITION_TOKENS = new Set(["OF", "LF", "CF", "RF"]);
+
+function getDefaultFinderCriteria() {
+  return { source: "mlb", position: "HIT", minGrade: 50, includeOwned: false };
+}
+
+function sanitizeFinderCriteria(raw) {
+  const defaults = getDefaultFinderCriteria();
+  const minGrade = Number(raw?.minGrade);
+  return {
+    source: FINDER_SOURCES.has(raw?.source) ? raw.source : defaults.source,
+    position: FINDER_POSITIONS.has(raw?.position) ? raw.position : defaults.position,
+    minGrade:
+      Number.isInteger(minGrade) &&
+      minGrade >= FINDER_MIN_GRADE_RANGE.min &&
+      minGrade <= FINDER_MIN_GRADE_RANGE.max
+        ? minGrade
+        : defaults.minGrade,
+    includeOwned: raw?.includeOwned === true || raw?.includeOwned === "1" || raw?.includeOwned === "true",
+  };
+}
+
+function positionTokens(position) {
+  return String(position || "")
+    .toUpperCase()
+    .split(/[^A-Z0-9]+/)
+    .filter(Boolean);
+}
+
+// Multi-position listings ("SS/3B") match any listed position; two-way players
+// (TWP) count as both hitters and pitchers.
+function matchesFinderPosition(position, filter) {
+  const tokens = positionTokens(position);
+  if (tokens.length === 0) return false;
+
+  switch (filter) {
+    case "HIT":
+      return tokens.some((token) => token === "TWP" || !PITCHER_POSITION_TOKENS.has(token));
+    case "PIT":
+      return tokens.some((token) => PITCHER_POSITION_TOKENS.has(token));
+    case "OF":
+      return tokens.some((token) => OUTFIELD_POSITION_TOKENS.has(token));
+    case "RHP":
+      return tokens.some((token) => token.startsWith("RH"));
+    case "LHP":
+      return tokens.some((token) => token.startsWith("LH"));
+    default:
+      return tokens.includes(filter);
+  }
+}
+
+// MLB profile fallback when a service list has no position for a player.
+function profileFinderPosition(profile) {
+  const abbreviation = profile?.primaryPosition?.abbreviation || "";
+  if (abbreviation === "P") {
+    const hand = profile?.pitchHand?.code;
+    return hand === "L" ? "LHP" : hand === "R" ? "RHP" : "P";
+  }
+  return abbreviation;
+}
+
+// ID-first, then normalized-name fallback. Never matches two missing IDs to each other.
+function findProspectMatch(prospects, { playerId, name }) {
+  if (playerId) {
+    const byId = prospects.find((prospect) => prospect.playerId === playerId);
+    if (byId) return byId;
+  }
+  const normalizedName = normalizePlayerName(name);
+  if (!normalizedName) return null;
+  return prospects.find((prospect) => normalizePlayerName(prospect.name) === normalizedName) || null;
+}
+
+// Pure: filter each org's primary-service list by grade and listed position, and attach
+// the other service's grade. Players whose position isn't listed by either service stay
+// in the result (position: "") so the caller can resolve it from the MLB profile.
+function collectFinderCandidates(teamLists, criteria) {
+  const primaryLabel = criteria.source === "ba" ? "BA" : "MLB";
+  const otherLabel = criteria.source === "ba" ? "MLB" : "BA";
+  const byKey = new Map();
+
+  for (const { team, primary, other } of teamLists) {
+    for (const entry of primary || []) {
+      const overall = parseFloat(entry?.grade?.overall);
+      if (!Number.isFinite(overall) || overall < criteria.minGrade) continue;
+
+      const otherMatch = findProspectMatch(other || [], entry);
+      const position = entry.position || otherMatch?.position || "";
+      if (position && !matchesFinderPosition(position, criteria.position)) continue;
+
+      const candidate = {
+        playerId: entry.playerId || otherMatch?.playerId || null,
+        name: entry.name,
+        org: team.org,
+        rank: entry.rank || null,
+        position,
+        overall,
+        grade: serializeProspectGrade(entry, primaryLabel),
+        otherGrade: serializeProspectGrade(otherMatch, otherLabel),
+      };
+
+      const key = candidate.playerId ? `id:${candidate.playerId}` : `name:${normalizePlayerName(candidate.name)}`;
+      const existing = byKey.get(key);
+      if (!existing || existing.overall < candidate.overall) byKey.set(key, candidate);
+    }
+  }
+
+  return Array.from(byKey.values());
+}
+
+// Pure: resolve profile context and ownership, apply the ownership filter, and sort.
+// ownership = { checked, mine: Set<name>, rostered: Set<name>, otherTeams: Map<name, team> }.
+// A player is only "available" when the league roster was read and none of their names match.
+function finalizeFinderRows(candidates, { profiles, teamMap, ownership, criteria }) {
+  const rows = [];
+  const unresolved = [];
+
+  for (const candidate of candidates) {
+    const profile = candidate.playerId ? profiles.get(candidate.playerId) || null : null;
+    const position = candidate.position || profileFinderPosition(profile);
+
+    if (!position) {
+      unresolved.push({ name: candidate.name, org: candidate.org, reason: "No position listed" });
+      continue;
+    }
+    if (!matchesFinderPosition(position, criteria.position)) continue;
+
+    const names = [
+      candidate.name,
+      profile?.fullName,
+      profile?.useName && profile?.lastName ? `${profile.useName} ${profile.lastName}` : "",
+    ]
+      .map(normalizePlayerName)
+      .filter(Boolean);
+
+    let ownershipStatus = "unknown";
+    let ownedBy = null;
+    if (ownership.checked) {
+      if (names.some((name) => ownership.mine.has(name))) {
+        ownershipStatus = "mine";
+      } else if (names.some((name) => ownership.rostered.has(name))) {
+        ownershipStatus = "other";
+        ownedBy = names.map((name) => ownership.otherTeams.get(name)).find(Boolean) || "Another team";
+      } else {
+        ownershipStatus = "available";
+      }
+    }
+    if (ownershipStatus === "other" && !criteria.includeOwned) continue;
+
+    const currentTeam = profile?.currentTeam || null;
+    const teamDetails = currentTeam?.id ? teamMap.get(currentTeam.id) : null;
+
+    rows.push({
+      playerId: candidate.playerId,
+      name: profile?.fullName || candidate.name,
+      nameSlug: profile?.nameSlug || null,
+      position,
+      org: candidate.org,
+      rank: candidate.rank,
+      team: currentTeam?.name || teamDetails?.name || "",
+      level: SPORT_ABBREVIATIONS[teamDetails?.sport?.id] || "",
+      age: profile?.currentAge || null,
+      grade: candidate.grade,
+      otherGrade: candidate.otherGrade,
+      ownership: ownershipStatus,
+      ownedBy,
+      trackedPlayer: profile ? profileToTrackedPlayer(profile) : null,
+    });
+  }
+
+  rows.sort(
+    (a, b) =>
+      parseFloat(b.grade?.overall) - parseFloat(a.grade?.overall) ||
+      (a.rank || 99) - (b.rank || 99) ||
+      a.name.localeCompare(b.name)
+  );
+  return { rows, unresolved };
+}
+
+async function mapWithConcurrency(items, limit, mapper) {
+  const results = new Array(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await mapper(items[index], index);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
+async function getFinderOwnership() {
+  if (!process.env.FANTRAX_USER_SECRET_ID) {
+    return { checked: false, error: "Fantrax isn't configured, so ownership wasn't checked." };
+  }
+
+  const [leagueSets, mine, otherTeams] = await Promise.all([
+    getLeagueRosterSets(),
+    getFantraxOwnedNameSet(),
+    getFantraxOtherOwnedMap(),
+  ]);
+  // Single-league assumption: the first league defines availability.
+  const league = leagueSets[0];
+  if (!league) {
+    return { checked: false, error: "Couldn't read your Fantrax league rosters, so ownership wasn't checked." };
+  }
+
+  return {
+    checked: true,
+    leagueName: league.leagueName,
+    rostered: league.rosteredNames,
+    mine,
+    otherTeams,
+  };
+}
+
+async function findProspects(rawCriteria) {
+  const criteria = sanitizeFinderCriteria(rawCriteria);
+  const loadBa = (team) => getBaProspectTeamGrades(team);
+  const loadMlb = (team) => getMlbProspectTeamGrades(team);
+  const loadPrimary = criteria.source === "ba" ? loadBa : loadMlb;
+  const loadOther = criteria.source === "ba" ? loadMlb : loadBa;
+
+  const [teamLists, ownership] = await Promise.all([
+    mapWithConcurrency(PROSPECT_TEAMS, FINDER_TEAM_CONCURRENCY, async (team) => {
+      const [primary, other] = await Promise.all([loadPrimary(team), loadOther(team)]);
+      return { team, primary, other };
+    }),
+    getFinderOwnership(),
+  ]);
+
+  const candidates = collectFinderCandidates(teamLists, criteria);
+  const ids = Array.from(new Set(candidates.map((candidate) => candidate.playerId).filter(Boolean)));
+  const [profiles, teamMap] = await Promise.all([
+    ids.length > 0 ? getPlayerProfilesBatch(ids) : new Map(),
+    getAllTeamsMap(),
+  ]);
+  const { rows, unresolved } = finalizeFinderRows(candidates, { profiles, teamMap, ownership, criteria });
+
+  const countLoaded = (key) => teamLists.filter((list) => list[key].length > 0).length;
+  const baKey = criteria.source === "ba" ? "primary" : "other";
+  const mlbKey = criteria.source === "ba" ? "other" : "primary";
+  const baError = baProspectGradesAuthError;
+
+  return {
+    generatedAt: new Date().toISOString(),
+    criteria,
+    rows,
+    unresolved,
+    sources: {
+      ba: {
+        teamsLoaded: countLoaded(baKey),
+        teamsTotal: PROSPECT_TEAMS.length,
+        error: baError?.message || null,
+        needsAuth: Boolean(baError && ["no-cookie", "blocked", "auth"].includes(baError.code)),
+      },
+      mlb: {
+        teamsLoaded: countLoaded(mlbKey),
+        teamsTotal: PROSPECT_TEAMS.length,
+        error: null,
+        needsAuth: false,
+      },
+    },
+    ownership: {
+      checked: ownership.checked,
+      leagueName: ownership.leagueName || null,
+      error: ownership.error || null,
+    },
+  };
 }
 
 // Per-league set of every rostered player name (all teams, including the user's own),
@@ -2404,6 +2693,21 @@ const server = http.createServer(async (request, response) => {
       return;
     }
 
+    if (requestUrl.pathname === "/api/prospects/find") {
+      if (readMethod !== "GET") {
+        sendError(response, 405, "Method not allowed");
+        return;
+      }
+      const report = await findProspects({
+        source: requestUrl.searchParams.get("source"),
+        position: requestUrl.searchParams.get("position"),
+        minGrade: requestUrl.searchParams.get("minGrade"),
+        includeOwned: requestUrl.searchParams.get("includeOwned"),
+      });
+      sendJson(response, 200, report, { includeBody: !isHeadRequest });
+      return;
+    }
+
     if (requestUrl.pathname === "/api/health") {
       sendJson(response, 200, { ok: true, now: new Date().toISOString() }, {
         includeBody: !isHeadRequest,
@@ -2531,4 +2835,9 @@ export {
   mapMlbRankings,
   computeAvailability,
   resolveDetectedUpdate,
+  sanitizeAppState,
+  sanitizeFinderCriteria,
+  matchesFinderPosition,
+  collectFinderCandidates,
+  finalizeFinderRows,
 };

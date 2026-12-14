@@ -30,6 +30,9 @@ const state = {
   draft: null,
   draftLoaded: false,
   baAuthPrompted: false,
+  finderCriteria: getDefaultFinderCriteria(),
+  finder: { loading: false, report: null, error: "", addedIds: new Set() },
+  finderSort: { column: "grade", direction: "desc" },
 };
 
 const elements = {
@@ -59,7 +62,32 @@ const elements = {
   baAccessError: document.querySelector("#ba-access-error"),
   baAccessSave: document.querySelector("#ba-access-save"),
   baAccessCancel: document.querySelector("#ba-access-cancel"),
+  finderCard: document.querySelector("#finder-card"),
+  finderForm: document.querySelector("#finder-form"),
+  finderPosition: document.querySelector("#finder-position"),
+  finderSource: document.querySelector("#finder-source"),
+  finderMinGrade: document.querySelector("#finder-min-grade"),
+  finderIncludeOwned: document.querySelector("#finder-include-owned"),
+  finderRun: document.querySelector("#finder-run"),
+  finderClear: document.querySelector("#finder-clear"),
+  finderResults: document.querySelector("#finder-results"),
+  openFinder: document.querySelector("#open-finder"),
 };
+
+function getDefaultFinderCriteria() {
+  return { source: "mlb", position: "HIT", minGrade: 50, includeOwned: false };
+}
+
+function normalizeFinderCriteria(raw) {
+  const defaults = getDefaultFinderCriteria();
+  const minGrade = Number(raw?.minGrade);
+  return {
+    source: ["ba", "mlb"].includes(raw?.source) ? raw.source : defaults.source,
+    position: raw?.position || defaults.position,
+    minGrade: Number.isInteger(minGrade) ? minGrade : defaults.minGrade,
+    includeOwned: raw?.includeOwned === true,
+  };
+}
 
 let searchDebounceTimer = null;
 let statusDismissTimer = null;
@@ -97,6 +125,7 @@ function applySavedState(savedState = {}) {
   state.customEnd = savedState.customEnd || "";
   state.ownershipFilter = savedState.ownershipFilter || "all";
   state.levelFilter = savedState.levelFilter || "all";
+  state.finderCriteria = normalizeFinderCriteria(savedState.finderCriteria);
   state.theme = window.localStorage.getItem("theme") || "system";
 }
 
@@ -109,6 +138,7 @@ function getSerializableState() {
     customEnd: state.customEnd,
     ownershipFilter: state.ownershipFilter,
     levelFilter: state.levelFilter,
+    finderCriteria: state.finderCriteria,
   };
 }
 
@@ -572,6 +602,7 @@ function render() {
   renderSearchResults();
   renderSummaryMeta();
   renderSummaryTables();
+  renderFinder();
   renderPageNavigation();
 
   elements.refreshButton.disabled = state.loading;
@@ -1792,6 +1823,451 @@ function formatSnapshotDate(iso) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Find Players report
+// ---------------------------------------------------------------------------
+
+const FINDER_SOURCE_LABELS = { ba: "BA", mlb: "MLB" };
+const FINDER_POSITION_LABELS = {
+  HIT: "hitters",
+  PIT: "pitchers",
+  OF: "outfielders",
+  RHP: "RHP",
+  LHP: "LHP",
+};
+const LEVEL_SORT_ORDER = { MLB: 0, AAA: 1, AA: 2, "A+": 3, A: 4, ROK: 5, NCAA: 6 };
+const OWNERSHIP_SORT_ORDER = { available: 0, mine: 1, other: 2, unknown: 3 };
+
+function isTrackedPlayer(playerId) {
+  return state.trackedPlayers.some((player) => player.id === playerId);
+}
+
+function finderCriteriaEqual(a, b) {
+  return (
+    a?.source === b?.source &&
+    a?.position === b?.position &&
+    Number(a?.minGrade) === Number(b?.minGrade) &&
+    Boolean(a?.includeOwned) === Boolean(b?.includeOwned)
+  );
+}
+
+function readFinderForm() {
+  return normalizeFinderCriteria({
+    source: elements.finderSource.value,
+    position: elements.finderPosition.value,
+    minGrade: elements.finderMinGrade.value,
+    includeOwned: elements.finderIncludeOwned.checked,
+  });
+}
+
+function syncFinderForm() {
+  const criteria = state.finderCriteria;
+  elements.finderSource.value = criteria.source;
+  elements.finderPosition.value = criteria.position;
+  elements.finderMinGrade.value = String(criteria.minGrade);
+  elements.finderIncludeOwned.checked = criteria.includeOwned;
+}
+
+function getFinderSortValue(row, column) {
+  const grade = (value) => {
+    const numeric = parseFloat(value?.overall);
+    return Number.isFinite(numeric) ? numeric : -1;
+  };
+  switch (column) {
+    case "name":
+      return row.name.toLowerCase();
+    case "team":
+      return `${row.org} ${row.team}`.toLowerCase();
+    case "level":
+      return LEVEL_SORT_ORDER[row.level] ?? 7;
+    case "age":
+      return row.age ?? 99;
+    case "grade":
+      return grade(row.grade);
+    case "otherGrade":
+      return grade(row.otherGrade);
+    case "ownership":
+      return OWNERSHIP_SORT_ORDER[row.ownership] ?? 9;
+    default:
+      return 0;
+  }
+}
+
+function sortFinderRows(rows) {
+  const { column, direction } = state.finderSort;
+  const multiplier = direction === "asc" ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const left = getFinderSortValue(a, column);
+    const right = getFinderSortValue(b, column);
+    if (left < right) return -1 * multiplier;
+    if (left > right) return 1 * multiplier;
+    return (a.rank || 99) - (b.rank || 99);
+  });
+}
+
+function renderFinderDetails(grade) {
+  const details = (Array.isArray(grade?.details) ? grade.details : []).filter(
+    (detail) => detail?.label && detail?.value && !["Overall", "BA Grade"].includes(detail.label)
+  );
+  if (details.length === 0) return '<span class="finder-muted">—</span>';
+  return `<div class="finder-details">${details
+    .map(
+      (detail) =>
+        `<span class="finder-detail"><span class="finder-detail-label">${escapeHtml(
+          detail.label
+        )}</span> ${escapeHtml(detail.value)}</span>`
+    )
+    .join("")}</div>`;
+}
+
+function renderFinderOwnership(row) {
+  if (row.ownership === "available") return '<span class="finder-available">Available</span>';
+  if (row.ownership === "mine") return '<span class="owned-indicator" title="On your Fantrax team">★</span> Mine';
+  if (row.ownership === "other") {
+    return `<span class="owned-by-other-badge" title="Owned by ${escapeAttr(row.ownedBy)}">Owned: ${escapeHtml(
+      row.ownedBy
+    )}</span>`;
+  }
+  return '<span class="finder-muted" title="Ownership not checked">—</span>';
+}
+
+function renderFinderAction(row) {
+  if (!row.trackedPlayer || !row.playerId) {
+    return '<span class="finder-muted" title="No MLB player ID was found, so this player can\'t be added.">No MLB ID</span>';
+  }
+  if (isTrackedPlayer(row.playerId)) {
+    if (state.finder.addedIds.has(row.playerId)) return '<span class="finder-added">Added</span>';
+    // Your own players are already obvious from the Fantrax column; leave the action blank.
+    return row.ownership === "mine" ? "" : '<span class="finder-added">On watchlist</span>';
+  }
+  return `<button class="inline-action-button finder-add" type="button" data-finder-add="${row.playerId}" aria-label="Add ${escapeAttr(
+    row.name
+  )} to watchlist">Add</button>`;
+}
+
+function otherSourceLabel(row) {
+  return row.grade?.source === "BA" ? "MLB" : "BA";
+}
+
+const FINDER_SORT_OPTIONS = [
+  ["grade:desc", "Grade (high to low)"],
+  ["otherGrade:desc", "Other service grade"],
+  ["age:asc", "Age (youngest)"],
+  ["level:asc", "Level (highest)"],
+  ["name:asc", "Player name"],
+  ["team:asc", "Organization"],
+  ["ownership:asc", "Fantrax status"],
+];
+
+function renderFinderSortSelect() {
+  const current = `${state.finderSort.column}:${state.finderSort.direction}`;
+  const options = [...FINDER_SORT_OPTIONS];
+  if (!options.some(([value]) => value === current)) {
+    options.push([current, "Custom (from column header)"]);
+  }
+  return `
+    <label class="field finder-sort-field">
+      <span>Sort by</span>
+      <select id="finder-sort">${options
+        .map(
+          ([value, label]) =>
+            `<option value="${value}"${value === current ? " selected" : ""}>${escapeHtml(label)}</option>`
+        )
+        .join("")}</select>
+    </label>`;
+}
+
+function renderFinderRow(row) {
+  const link = row.nameSlug
+    ? `<a class="player-link" href="https://www.milb.com/player/${encodeURIComponent(
+        row.nameSlug
+      )}" target="_blank" rel="noopener">${escapeHtml(row.name)}</a>`
+    : `<span class="player-link">${escapeHtml(row.name)}</span>`;
+  const rank = row.rank ? `#${row.rank} ` : "";
+  const teamLine = row.team && row.team !== row.org ? `<span class="team-meta">${escapeHtml(row.team)}</span>` : "";
+
+  const labelCell = (html, label) =>
+    html.replace(
+      '<td class="prospect-grade-cell',
+      `<td data-label="${escapeAttr(label)}" class="finder-col-grade prospect-grade-cell`
+    );
+
+  return `
+    <tr>
+      <td class="finder-col-player">
+        <div class="player-cell">
+          ${link}
+          <span class="player-meta">${escapeHtml(row.position)}</span>
+        </div>
+      </td>
+      <td class="finder-col-team">
+        <div class="team-cell finder-team-cell">
+          <span>${escapeHtml(rank)}${escapeHtml(row.org)}</span>
+          ${teamLine}
+        </div>
+      </td>
+      <td class="finder-col-level">${row.level ? `<span class="table-badge is-primary">${escapeHtml(row.level)}</span>` : "—"}</td>
+      <td class="finder-col-age" data-label="Age">${row.age ?? "—"}</td>
+      ${labelCell(renderProspectGradeCell(row.grade), row.grade?.source || "Grade")}
+      ${labelCell(renderProspectGradeCell(row.otherGrade), row.otherGrade?.source || otherSourceLabel(row))}
+      <td class="finder-col-details">${renderFinderDetails(row.grade)}</td>
+      <td class="finder-col-owner">${renderFinderOwnership(row)}</td>
+      <td class="finder-col-action">${renderFinderAction(row)}</td>
+    </tr>`;
+}
+
+function renderFinderNotes(report) {
+  const notes = [];
+  const { sources, ownership, criteria } = report;
+  const primary = sources?.[criteria.source];
+  const otherKey = criteria.source === "ba" ? "mlb" : "ba";
+  const other = sources?.[otherKey];
+
+  if (sources?.ba?.needsAuth) {
+    notes.push(
+      `<div class="status-banner info finder-note"><span>${escapeHtml(
+        sources.ba.error || "Baseball America access is needed."
+      )}</span>${renderBaAccessButton()}</div>`
+    );
+  }
+  for (const [key, source] of [[criteria.source, primary], [otherKey, other]]) {
+    if (source && source.teamsLoaded < source.teamsTotal && !(key === "ba" && sources.ba.needsAuth)) {
+      notes.push(
+        `<p class="top100-note">${FINDER_SOURCE_LABELS[key]}: only ${source.teamsLoaded} of ${source.teamsTotal} team lists loaded — results may be incomplete.</p>`
+      );
+    }
+  }
+  if (!ownership?.checked) {
+    notes.push(
+      `<p class="top100-note">${escapeHtml(ownership?.error || "Ownership wasn't checked.")} Every player is shown.</p>`
+    );
+  }
+  if (report.unresolved?.length) {
+    const names = report.unresolved.map((item) => `${item.name} (${item.org})`).join(", ");
+    notes.push(
+      `<p class="top100-note">${report.unresolved.length} graded player${
+        report.unresolved.length === 1 ? "" : "s"
+      } skipped because no position could be found: ${escapeHtml(names)}.</p>`
+    );
+  }
+  if (!finderCriteriaEqual(criteria, state.finderCriteria)) {
+    notes.push('<p class="top100-note">Criteria changed since this report ran. Run it again to update.</p>');
+  }
+  return notes.join("");
+}
+
+function renderFinder() {
+  if (!elements.finderResults) return;
+  syncFinderForm();
+
+  const { loading, report, error } = state.finder;
+  elements.finderRun.disabled = loading;
+  elements.finderRun.textContent = loading ? "Running..." : report ? "Rerun Report" : "Run Report";
+  elements.finderClear.hidden = loading || (!report && !error);
+
+  if (loading) {
+    elements.finderResults.innerHTML =
+      '<div class="top100-loading"><span class="spinner"></span><span>Searching all 30 organizations&hellip; the first run can take a little while.</span></div>';
+    return;
+  }
+  if (error) {
+    elements.finderResults.innerHTML = `<div class="status-banner error"><span>${escapeHtml(error)}</span></div>`;
+    return;
+  }
+  if (!report) {
+    elements.finderResults.innerHTML = "";
+    return;
+  }
+
+  const { criteria } = report;
+  const primaryLabel = FINDER_SOURCE_LABELS[criteria.source];
+  const otherLabel = FINDER_SOURCE_LABELS[criteria.source === "ba" ? "mlb" : "ba"];
+  const positionLabel = FINDER_POSITION_LABELS[criteria.position] || criteria.position;
+  const scope = report.ownership?.checked
+    ? criteria.includeOwned
+      ? "available and owned"
+      : "available"
+    : "all";
+  const summary = `${report.rows.length} ${scope} ${escapeHtml(positionLabel)} graded ${criteria.minGrade}+ by ${primaryLabel}${
+    report.ownership?.leagueName ? ` · ${escapeHtml(report.ownership.leagueName)}` : ""
+  } · ${escapeHtml(formatUpdatedAt(report.generatedAt))}`;
+
+  const headers = [
+    ["name", "Player"],
+    ["team", "Org / Team"],
+    ["level", "Lvl"],
+    ["age", "Age"],
+    ["grade", primaryLabel],
+    ["otherGrade", otherLabel],
+    [null, `${primaryLabel} Grades`],
+    ["ownership", "Fantrax"],
+    [null, ""],
+  ]
+    .map(([key, label]) => {
+      if (!key) return `<th>${escapeHtml(label)}</th>`;
+      const active = state.finderSort.column === key;
+      const classes = active ? ` class="sort-active sort-${state.finderSort.direction}"` : "";
+      return `<th data-finder-sort="${key}" data-sort="${key}"${classes}>${escapeHtml(label)}</th>`;
+    })
+    .join("");
+
+  const rows = sortFinderRows(report.rows).map(renderFinderRow).join("");
+  const body =
+    rows || '<tr><td colspan="9" class="empty-table">No players matched these criteria.</td></tr>';
+
+  elements.finderResults.innerHTML = `
+    ${renderFinderNotes(report)}
+    <p class="top100-summary">${summary}</p>
+    ${report.rows.length > 1 ? renderFinderSortSelect() : ""}
+    <div class="table-wrap finder-table-wrap">
+      <table class="finder-table">
+        <thead><tr>${headers}</tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>`;
+}
+
+async function runFinder() {
+  state.finderCriteria = readFinderForm();
+  state.finder = { ...state.finder, loading: true, error: "" };
+  renderFinder();
+  void persistStateWithFeedback().catch(() => undefined);
+
+  const criteria = state.finderCriteria;
+  const params = new URLSearchParams({
+    source: criteria.source,
+    position: criteria.position,
+    minGrade: String(criteria.minGrade),
+    includeOwned: criteria.includeOwned ? "1" : "0",
+  });
+
+  try {
+    const report = await fetchJson(`/api/prospects/find?${params.toString()}`);
+    state.finder = { ...state.finder, loading: false, report, error: "" };
+  } catch (error) {
+    state.finder = {
+      ...state.finder,
+      loading: false,
+      error: error.message || "Could not run the report.",
+    };
+  }
+  renderFinder();
+}
+
+function clearFinder() {
+  state.finder = { loading: false, report: null, error: "", addedIds: new Set() };
+  renderFinder();
+}
+
+function bindFinderEvents() {
+  if (!elements.finderForm) return;
+
+  elements.finderForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void runFinder();
+  });
+
+  elements.finderForm.addEventListener("change", () => {
+    state.finderCriteria = readFinderForm();
+    void persistStateWithFeedback().catch(() => undefined);
+    renderFinder();
+  });
+
+  elements.finderClear.addEventListener("click", clearFinder);
+
+  elements.finderResults.addEventListener("change", (event) => {
+    if (event.target.id !== "finder-sort") return;
+    const [column, direction] = event.target.value.split(":");
+    state.finderSort = { column, direction };
+    renderFinder();
+  });
+
+  elements.openFinder?.addEventListener("click", () => {
+    elements.finderCard.querySelector(".table-toggle")?.classList.remove("is-collapsed");
+    elements.finderCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    elements.finderPosition.focus({ preventScroll: true });
+  });
+
+  elements.finderResults.addEventListener("click", async (event) => {
+    const header = event.target.closest("th[data-finder-sort]");
+    if (header) {
+      const column = header.dataset.finderSort;
+      if (state.finderSort.column === column) {
+        state.finderSort.direction = state.finderSort.direction === "asc" ? "desc" : "asc";
+      } else {
+        state.finderSort = {
+          column,
+          direction: ["name", "team", "level", "age", "ownership"].includes(column) ? "asc" : "desc",
+        };
+      }
+      renderFinder();
+      return;
+    }
+
+    const addButton = event.target.closest("[data-finder-add]");
+    if (!addButton) return;
+    const playerId = Number(addButton.dataset.finderAdd);
+    const row = state.finder.report?.rows.find((item) => item.playerId === playerId);
+    if (!row?.trackedPlayer) return;
+
+    addButton.disabled = true;
+    state.finder.addedIds.add(playerId);
+    await addTrackedPlayer(row.trackedPlayer);
+    renderFinder();
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Header menus (narrow screens): hamburger for page nav, "⋯" for settings.
+// On wide screens the buttons are hidden by CSS and the nav/actions render inline.
+// ---------------------------------------------------------------------------
+
+const CHROME_MENUS = [
+  { buttonId: "nav-menu-button", panelId: "primary-nav" },
+  { buttonId: "settings-menu-button", panelId: "chrome-actions" },
+];
+
+function setChromeMenuOpen(menu, open) {
+  const button = document.getElementById(menu.buttonId);
+  const panel = document.getElementById(menu.panelId);
+  if (!button || !panel) return;
+  button.setAttribute("aria-expanded", String(open));
+  panel.classList.toggle("is-open", open);
+}
+
+function closeChromeMenus() {
+  CHROME_MENUS.forEach((menu) => setChromeMenuOpen(menu, false));
+}
+
+function bindChromeMenus() {
+  for (const menu of CHROME_MENUS) {
+    const button = document.getElementById(menu.buttonId);
+    button?.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      closeChromeMenus();
+      setChromeMenuOpen(menu, open);
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    if (event.target.closest(".chrome-menu-button, #chrome-actions")) return;
+    // Following a nav link or clicking anywhere else closes the menus.
+    closeChromeMenus();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const openMenu = CHROME_MENUS.find(
+      (menu) => document.getElementById(menu.buttonId)?.getAttribute("aria-expanded") === "true"
+    );
+    if (!openMenu) return;
+    closeChromeMenus();
+    document.getElementById(openMenu.buttonId)?.focus();
+  });
+
+  window.addEventListener("hashchange", closeChromeMenus);
+}
+
 async function initialize() {
   if (window.location.hash === "#stats") {
     window.location.replace("#watchlist");
@@ -1803,6 +2279,8 @@ async function initialize() {
   renderProspectLinks();
   await hydrateState();
   bindEvents();
+  bindFinderEvents();
+  bindChromeMenus();
   render();
   if (state.currentPage === "my-team") void loadFantraxTeams();
   if (state.currentPage === "home") {

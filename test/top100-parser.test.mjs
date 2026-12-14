@@ -255,6 +255,7 @@ test("parseBaProspectTeam maps embedded ranking grades", () => {
       rank: 1,
       playerId: 829037,
       name: "Kevin Alvarez",
+      position: "",
       grade: {
         overall: "55",
         details: [
@@ -290,6 +291,7 @@ test("mapMlbProspectTeamEntries maps prospectBio scouting grades", () => {
       rank: 2,
       playerId: 829037,
       name: "Kevin Alvarez",
+      position: "",
       grade: {
         overall: "45",
         details: [

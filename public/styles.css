@@ -205,6 +205,95 @@ body {
   color: var(--accent);
 }
 
+.chrome-menu-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.chrome-menu-button:hover,
+.chrome-menu-button[aria-expanded="true"] {
+  background: var(--bg-alt);
+}
+
+@media (max-width: 768px) {
+  .content-chrome {
+    position: relative;
+    padding: var(--s-2) var(--s-3);
+  }
+
+  .chrome-left {
+    gap: var(--s-3);
+  }
+
+  .chrome-menu-button {
+    display: inline-flex;
+  }
+
+  .header-nav,
+  .chrome-actions {
+    display: none;
+    position: absolute;
+    top: calc(100% + var(--s-1));
+    z-index: 50;
+    flex-direction: column;
+    gap: var(--s-1);
+    padding: var(--s-2);
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .header-nav {
+    left: 0;
+    right: 0;
+  }
+
+  .chrome-actions {
+    right: 0;
+    min-width: 220px;
+    align-items: stretch;
+  }
+
+  .header-nav.is-open,
+  .chrome-actions.is-open {
+    display: flex;
+  }
+
+  .header-nav .nav-link {
+    padding: var(--s-3);
+    font-size: var(--font-base);
+  }
+
+  .chrome-actions .theme-toggle {
+    height: 44px;
+    justify-content: flex-start;
+    gap: var(--s-2);
+    font-size: var(--font-sm);
+  }
+
+  .chrome-actions .theme-label::before {
+    content: "Theme: ";
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .chrome-actions .chrome-pill {
+    align-self: flex-start;
+    margin: var(--s-1) var(--s-2);
+  }
+}
+
 .page-stack {
   display: flex;
   flex-direction: column;
@@ -595,6 +684,10 @@ select {
   display: flex;
   flex-direction: column;
   gap: var(--s-1);
+}
+
+.field[hidden] {
+  display: none;
 }
 
 .field span {
@@ -1357,4 +1450,218 @@ th[data-sort].sort-active {
   align-items: center;
   justify-content: center;
   font-size: 8px;
+}
+
+/* Find Players report */
+.finder-card {
+  margin-top: var(--s-4);
+}
+
+.finder-form {
+  margin-bottom: var(--s-4);
+}
+
+.finder-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 38px;
+  font-size: var(--font-sm);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.finder-checkbox input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.finder-actions {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.finder-actions .primary-button {
+  flex: 1;
+}
+
+.finder-actions .primary-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.finder-note {
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+
+.finder-team-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.finder-details {
+  display: flex;
+  gap: var(--s-1);
+}
+
+.finder-detail {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-alt);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.finder-detail-label {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.finder-available {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.finder-added {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.finder-muted {
+  color: var(--text-muted);
+}
+
+.finder-table .finder-add {
+  min-height: 24px;
+  padding: 0 var(--s-2);
+  font-size: var(--font-xs);
+}
+
+.finder-sort-field {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .search-row {
+    flex-wrap: wrap;
+  }
+
+  .finder-checkbox,
+  .finder-actions {
+    grid-column: 1 / -1;
+  }
+
+  .finder-sort-field {
+    display: flex;
+    margin-bottom: var(--s-3);
+  }
+
+  /* Results become one card per player instead of a wide table. */
+  .finder-table-wrap {
+    overflow: visible;
+    border: none;
+  }
+
+  .finder-table thead {
+    display: none;
+  }
+
+  .finder-table,
+  .finder-table tbody {
+    display: block;
+  }
+
+  .finder-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    padding: var(--s-3);
+    margin-bottom: var(--s-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .finder-table td,
+  .finder-table td:first-child,
+  .finder-table td:last-child {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: none;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .finder-table .finder-col-player {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--font-sm);
+  }
+
+  .finder-table .finder-col-action {
+    order: 1;
+  }
+
+  .finder-table .finder-col-action:empty {
+    display: none;
+  }
+
+  .finder-table .finder-col-team {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  .finder-table .finder-col-level,
+  .finder-table .finder-col-age,
+  .finder-table .finder-col-grade {
+    order: 3;
+  }
+
+  .finder-table td[data-label]::before {
+    content: attr(data-label);
+    margin-right: var(--s-1);
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .finder-table .finder-col-owner {
+    order: 4;
+    margin-left: auto;
+  }
+
+  .finder-table .finder-col-details {
+    order: 5;
+    flex-basis: 100%;
+  }
+
+  .finder-details {
+    flex-wrap: wrap;
+  }
+
+  .finder-table .finder-add {
+    min-height: 36px;
+    padding: 0 var(--s-4);
+    font-size: var(--font-sm);
+  }
+
+  .finder-table .empty-table {
+    flex-basis: 100%;
+  }
+}
+
+/* Grid items default to min-width: auto, which lets wide tables push cards past the
+   viewport instead of scrolling inside their .table-wrap. */
+.my-team-lineup-grid > * {
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .prospects-grid {
+    grid-template-columns: 1fr;
+  }
 }
