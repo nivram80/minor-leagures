@@ -18,7 +18,11 @@ by Git; see `data/app-state.example.json` for its sanitized shape.
 Copy `.env.example` to `.env` and put local credentials there. The server loads `.env`
 when started with `npm start`. Currently supported credentials are:
 
-- `FANTRAX_USER_SECRET_ID`
+- `FANTRAX_API_KEY`: a single-league key requested from the form at
+  https://www.fantrax.com/developer. It is sent on every Fantrax call.
+- `FANTRAX_TEAM_NAME`: your team's name in that league, so the app knows which roster is yours.
+- `FANTRAX_LEAGUE_ID` (optional): pins a season's league ID. By default the app uses the
+  newest season the key is accepted for.
 - `BA_COOKIE` and its matching `BA_USER_AGENT`
 
 Do not place credentials in source files, browser-side JavaScript, or files under `data/`.

@@ -1040,11 +1040,21 @@ async function mapPlayerSearchResult(player, ownedNames, otherOwnedMap) {
 
 const FANTRAX_BASE = "https://www.fantrax.com/fxea/general";
 
+function isFantraxConfigured() {
+  return Boolean(process.env.FANTRAX_API_KEY);
+}
+
 async function fetchFantrax(path, params = {}) {
+  const apiKey = process.env.FANTRAX_API_KEY;
+  if (!apiKey) {
+    throw new Error("FANTRAX_API_KEY is not configured in .env");
+  }
   const url = new URL(`${FANTRAX_BASE}/${path}`);
   for (const [key, value] of Object.entries(params)) {
     url.searchParams.set(key, value);
   }
+  // The key is a secret: it goes on the request only, never into cache keys or logs.
+  url.searchParams.set("apiKey", apiKey);
   return getCached(["fantrax", path, JSON.stringify(params)], async () => {
     const response = await fetch(url, {
       headers: {
@@ -1055,7 +1065,58 @@ async function fetchFantrax(path, params = {}) {
     if (!response.ok) {
       throw new Error(`Fantrax API request failed (${response.status})`);
     }
-    return response.json();
+    const payload = await response.json();
+    // Fantrax reports refusals (bad key, call not covered) as HTTP 200 with an error body.
+    if (payload && !Array.isArray(payload) && payload.error) {
+      throw new Error(`Fantrax ${path}: ${payload.error.message || "request refused"}`);
+    }
+    return payload;
+  });
+}
+
+// A single-league API key can't call getLeagues, so the league comes from
+// FANTRAX_LEAGUE_ID or the key's own season list (newest first, skipping seasons the
+// key isn't accepted for yet), and the user's team is found by FANTRAX_TEAM_NAME.
+// Returns the same shape getLeagues used to: [{ leagueId, leagueName, sport, teamId, teamName }].
+async function getFantraxLeagues() {
+  return getCached(["fantrax-leagues"], async () => {
+    const configuredLeagueId = String(process.env.FANTRAX_LEAGUE_ID || "").trim();
+    let leagueIds;
+    if (configuredLeagueId) {
+      leagueIds = [configuredLeagueId];
+    } else {
+      const seasonsPayload = await fetchFantrax("getLeagueSeasons");
+      leagueIds = (Array.isArray(seasonsPayload.seasons) ? seasonsPayload.seasons : [])
+        .slice()
+        .sort((left, right) => Number(right.year) - Number(left.year))
+        .map((season) => season.leagueId)
+        .filter(Boolean);
+    }
+
+    const wantedTeam = String(process.env.FANTRAX_TEAM_NAME || "").trim().toLowerCase();
+    let lastError = null;
+    for (const leagueId of leagueIds) {
+      try {
+        const info = await fetchFantrax("getLeagueInfo", { leagueId, excludePlayerInfo: "true" });
+        const team = wantedTeam
+          ? Object.values(info.teamInfo || {}).find(
+              (entry) => String(entry?.name || "").trim().toLowerCase() === wantedTeam
+            )
+          : null;
+        return [
+          {
+            leagueId,
+            leagueName: info.leagueName || "",
+            sport: "MLB",
+            teamId: team?.id || null,
+            teamName: team?.name || "",
+          },
+        ];
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError || new Error("Fantrax returned no league for this API key.");
   });
 }
 
@@ -1233,8 +1294,7 @@ async function importFantraxToWatchlist() {
 }
 
 async function getFantraxOwnedNameSet() {
-  const secretId = process.env.FANTRAX_USER_SECRET_ID;
-  if (!secretId) return new Set();
+  if (!isFantraxConfigured()) return new Set();
 
   try {
     const teams = await getFantraxMyTeams();
@@ -1253,17 +1313,16 @@ async function getFantraxOwnedNameSet() {
 }
 
 async function getFantraxOtherOwnedMap() {
-  const secretId = process.env.FANTRAX_USER_SECRET_ID;
-  if (!secretId) return new Map();
+  if (!isFantraxConfigured()) return new Map();
 
   try {
-    const leaguesPayload = await fetchFantrax("getLeagues", { userSecretId: secretId });
-    const leagues = Array.isArray(leaguesPayload.leagues) ? leaguesPayload.leagues : [];
+    const leagues = await getFantraxLeagues();
     const ownedMap = new Map();
 
     for (const league of leagues) {
       const { leagueId, teamId: myTeamId, sport } = league;
-      if (!leagueId) continue;
+      // Without knowing which team is ours, every roster would look like "another team".
+      if (!leagueId || !myTeamId) continue;
 
       try {
         const [rostersPayload, playerMap] = await Promise.all([
@@ -1375,13 +1434,12 @@ async function buildEligibilityProgress(fantraxTeams, season) {
 }
 
 async function getFantraxMyTeams() {
-  const secretId = process.env.FANTRAX_USER_SECRET_ID;
-  if (!secretId) {
-    throw new Error("FANTRAX_USER_SECRET_ID is not configured in .env");
+  const leagues = await getFantraxLeagues();
+  if (leagues.length > 0 && !leagues.some((league) => league.teamId)) {
+    throw new Error(
+      "FANTRAX_TEAM_NAME in .env is missing or doesn't match a team name in your Fantrax league"
+    );
   }
-
-  const leaguesPayload = await fetchFantrax("getLeagues", { userSecretId: secretId });
-  const leagues = Array.isArray(leaguesPayload.leagues) ? leaguesPayload.leagues : [];
   const result = [];
 
   for (const league of leagues) {
@@ -2356,7 +2414,7 @@ async function mapWithConcurrency(items, limit, mapper) {
 }
 
 async function getFinderOwnership() {
-  if (!process.env.FANTRAX_USER_SECRET_ID) {
+  if (!isFantraxConfigured()) {
     return { checked: false, error: "Fantrax isn't configured, so ownership wasn't checked." };
   }
 
@@ -2438,12 +2496,15 @@ async function findProspects(rawCriteria) {
 // Per-league set of every rostered player name (all teams, including the user's own),
 // so we can tell which league(s) a Top 100 prospect is a free agent in.
 async function getLeagueRosterSets() {
-  const secretId = process.env.FANTRAX_USER_SECRET_ID;
-  if (!secretId) return [];
+  if (!isFantraxConfigured()) return [];
 
   return getCached(["league-roster-sets"], async () => {
-    const leaguesPayload = await fetchFantrax("getLeagues", { userSecretId: secretId });
-    const leagues = Array.isArray(leaguesPayload.leagues) ? leaguesPayload.leagues : [];
+    let leagues = [];
+    try {
+      leagues = await getFantraxLeagues();
+    } catch (error) {
+      console.error("Could not resolve Fantrax league:", error.message);
+    }
     const result = [];
 
     for (const league of leagues) {

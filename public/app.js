@@ -372,7 +372,8 @@ function renderSummaryMeta() {
 function renderSummaryTables() {
   const visible = state.summaries.filter((item) => {
     if (state.ownershipFilter === "owned" && !item.owned) return false;
-    if (state.ownershipFilter === "unowned" && item.owned) return false;
+    // "Not Owned" means available: hide players on your roster and on other teams in the league.
+    if (state.ownershipFilter === "unowned" && (item.owned || item.ownedByOther)) return false;
     if (state.levelFilter === "mlb" && item.latestLevel !== "MLB") return false;
     if (state.levelFilter === "minors" && item.latestLevel === "MLB") return false;
     return true;
@@ -647,7 +648,7 @@ function renderMyTeamPage() {
 
   if (state.fantraxTeams.length === 0) {
     container.innerHTML =
-      '<div class="card"><p>No Fantrax teams found. Check that FANTRAX_USER_SECRET_ID is set correctly in .env.</p></div>';
+      '<div class="card"><p>No Fantrax teams found. Check that FANTRAX_API_KEY and FANTRAX_TEAM_NAME are set correctly in .env.</p></div>';
     return;
   }
 
@@ -1781,7 +1782,7 @@ function renderAvailabilitySection(name) {
   // No Fantrax configured — nothing to cross-reference against either list.
   if (!data.fantrax) {
     container.innerHTML =
-      '<div class="status-banner info"><span>Connect Fantrax (set FANTRAX_USER_SECRET_ID in .env) to see which prospects are available in your leagues.</span></div>';
+      '<div class="status-banner info"><span>Connect Fantrax (set FANTRAX_API_KEY in .env) to see which prospects are available in your leagues.</span></div>';
     return;
   }
 
